@@ -1,12 +1,18 @@
 import type { Request, Response } from "express";
 import { UserService } from "../services/userService.ts";
+import { AuditService } from "../services/auditService.ts";
 import { normalizePagination } from "../utils/paginationHelper.ts";
 
 export class UserController {
   private userService: UserService;
+  private auditService: AuditService;
 
-  constructor(userService: UserService = new UserService()) {
+  constructor(
+    userService: UserService = new UserService(),
+    auditService: AuditService = new AuditService(),
+  ) {
     this.userService = userService;
+    this.auditService = auditService;
   }
 
   private handleError(res: Response, error: unknown): Response {
@@ -71,6 +77,25 @@ export class UserController {
     try {
       const { email, password } = req.body;
       const result = await this.userService.login(email, password);
+
+      const forwardedFor = req.headers["x-forwarded-for"];
+      const ipAddress =
+        typeof forwardedFor === "string"
+          ? forwardedFor.split(",")[0].trim()
+          : req.ip || req.socket.remoteAddress || "";
+
+      await this.auditService.createAuditLog({
+        userId: result.user.id,
+        action: "LOGIN",
+        targetTable: "USERS",
+        targetId: result.user.id,
+        metadata: JSON.stringify({
+          ip_address: ipAddress,
+          user_agent: req.get("user-agent") || "",
+          result: "SUCCESS",
+        }),
+      });
+
       return res.status(201).json({ status: "success", data: result });
     } catch (error) {
       return this.handleError(res, error);
@@ -89,6 +114,32 @@ export class UserController {
         status: "success",
         message: "Token valid",
         data: user,
+      });
+    } catch (error) {
+      return this.handleError(res, error);
+    }
+  };
+
+  logout = async (req: Request, res: Response): Promise<Response> => {
+    try {
+      const token = req.headers.auth_token;
+      if (typeof token !== "string" || token.length === 0) {
+        throw new Error("INVALID_TOKEN");
+      }
+
+      const user = await this.userService.getCurrentUser(token);
+
+      // Persist audit log for successful logout
+      await this.auditService.createAuditLog({
+        userId: user.userId,
+        action: "LOGOUT",
+        targetTable: "USERS",
+        targetId: user.userId,
+      });
+
+      return res.status(200).json({
+        status: "success",
+        message: "Logout berhasil",
       });
     } catch (error) {
       return this.handleError(res, error);

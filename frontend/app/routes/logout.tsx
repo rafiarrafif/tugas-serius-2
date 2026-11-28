@@ -1,15 +1,23 @@
 import { redirect } from "react-router";
 import type { Route } from "./+types/logout";
+import { logoutAccount } from "../../src/modules/auth/services/auth.service";
 
 import {
   clearAccountProfile,
   clearAuthToken,
+  getAuthToken,
 } from "../lib/auth-session.server";
 
 export async function action({ request }: Route.ActionArgs) {
-  const isLoggedIn = request.headers.get("Cookie")?.includes("auth_token=");
+  const token = getAuthToken(request);
 
-  if (isLoggedIn) {
+  if (token) {
+    try {
+      await logoutAccount(token);
+    } catch (error) {
+      console.error("Failed to persist logout audit log:", error);
+    }
+
     const headers = new Headers();
     headers.append("Set-Cookie", clearAuthToken());
     headers.append("Set-Cookie", clearAccountProfile());

@@ -14,6 +14,7 @@ import { likeRouter } from "./routes/likeRouter.ts";
 import { flagRouter } from "./routes/flagRouter.ts";
 import { auditRouter } from "./routes/auditRouter.ts";
 import { authRouter } from "./routes/authRouter.ts";
+import { auditLogRouter } from "./routes/auditLogRouter.ts";
 import { auditMiddleware } from "./middleware/auditMiddleware.ts";
 const cors = require("cors");
 
@@ -58,6 +59,7 @@ app.use("/api/v1/menu-items", menuItemRouter);
 app.use("/api/v1/likes", likeRouter);
 app.use("/api/v1/flags", flagRouter);
 app.use("/api/v1/audit", auditRouter);
+app.use("/api/audit-logs", auditLogRouter);
 
 app.listen(PORT, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);

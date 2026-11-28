@@ -72,6 +72,11 @@
         "description": "",
         "parameters": [
           {
+            "name": "cookie",
+            "in": "header",
+            "type": "string"
+          },
+          {
             "name": "auth_token",
             "in": "header",
             "type": "string"
@@ -139,6 +144,11 @@
             "description": "Stall ID (must be > 0)"
           },
           {
+            "name": "cookie",
+            "in": "header",
+            "type": "string"
+          },
+          {
             "name": "auth_token",
             "in": "header",
             "type": "string"
@@ -179,6 +189,11 @@
             "required": true,
             "type": "integer",
             "description": "Stall ID (must be > 0)"
+          },
+          {
+            "name": "cookie",
+            "in": "header",
+            "type": "string"
           },
           {
             "name": "auth_token",
@@ -252,6 +267,11 @@
             "required": true,
             "type": "integer",
             "description": "Stall ID (must be > 0)"
+          },
+          {
+            "name": "cookie",
+            "in": "header",
+            "type": "string"
           },
           {
             "name": "auth_token",
@@ -462,10 +482,36 @@
         ],
         "responses": {
           "201": {
-            "description": "Token valid"
+            "description": "Current authenticated user profile (userId, name, email, role)"
           },
           "401": {
             "description": "Token tidak valid"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "cookie",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "auth_token",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logout berhasil"
+          },
+          "401": {
+            "description": "Token tidak ditemukan atau tidak valid"
           }
         }
       }
@@ -728,6 +774,116 @@
           },
           "404": {
             "description": "Audit log tidak ditemukan"
+          }
+        }
+      }
+    },
+    "/api/audit-logs/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "description": "AUDIT_LOGS entry ID"
+          },
+          {
+            "name": "cookie",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "auth_token",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit log detail"
+          },
+          "400": {
+            "description": "Invalid audit log ID"
+          },
+          "403": {
+            "description": "Administrator access required"
+          },
+          "404": {
+            "description": "Audit log not found"
+          }
+        }
+      }
+    },
+    "/api/audit-logs/": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "cookie",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "auth_token",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "description": "Page number (default: 1)"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "type": "integer",
+            "description": "Items per page (default: 20, min: 1, max: 100)"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "targetTable",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "type": "integer"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "type": "integer"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD)"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "type": "string",
+            "description": "End date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered audit logs"
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          },
+          "403": {
+            "description": "Administrator access required"
           }
         }
       }
