@@ -83,3 +83,22 @@ export async function registerCustomer(
     throw new Error("Unable to create your account.");
   }
 }
+
+export async function logoutAccount(token: string): Promise<void> {
+  try {
+    await requestBackend<unknown>(
+      {
+        method: "POST",
+        url: "/auth/logout",
+        headers: { auth_token: token },
+      },
+      "Unable to sign out.",
+    );
+  } catch (error) {
+    if (error instanceof BackendRequestError) {
+      throw error;
+    }
+
+    throw new Error("Unable to sign out.");
+  }
+}
